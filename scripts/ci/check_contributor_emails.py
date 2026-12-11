@@ -79,9 +79,13 @@ def is_mapped(email: str, legacy_map: str) -> bool:
         return True
     if email in AUTHOR_MAP:
         return True
-    if f'"{email}"' in legacy_map:
+    # Case-insensitive: the directory cannot hold two case variants of one email.
+    folded = email.casefold()
+    if f'"{folded}"' in legacy_map.casefold():
         return True
-    if (CONTRIBUTORS_EMAILS_DIR / email).is_file():
+    if CONTRIBUTORS_EMAILS_DIR.is_dir() and any(
+        p.name.casefold() == folded and p.is_file() for p in CONTRIBUTORS_EMAILS_DIR.iterdir()
+    ):
         return True
     return read_safe_mapping(safe_mapping_path(CONTRIBUTORS_EMAILS_DIR, email), email) is not None
 
