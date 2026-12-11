@@ -662,9 +662,9 @@ class AIAgent(
 
     @staticmethod
     def _model_requires_responses_api(model: str) -> bool:
-        """True for GPT-5.x, which OpenAI and OpenRouter reject on /v1/chat/completions
+        """True for GPT-5.x / GPT-6.x, which OpenAI and OpenRouter reject on /v1/chat/completions
         (``unsupported_api_for_model``)."""
-        return model.lower().rsplit("/", 1)[-1].startswith("gpt-5")  # strip vendor prefix ("openai/gpt-5.4")
+        return model.lower().rsplit("/", 1)[-1].startswith(("gpt-5", "gpt-6"))  # strip vendor prefix ("openai/gpt-5.4")
 
     @staticmethod
     def _provider_model_requires_responses_api(model: str, *, provider: Optional[str] = None) -> bool:

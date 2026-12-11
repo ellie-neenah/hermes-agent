@@ -285,9 +285,11 @@ def _profile_runtime_api_mode(provider: str, model_cfg: dict[str, Any], api_key:
         # A stale explicit ``codex_responses`` (written by setup for the model first picked, kept after a
         # switch to a chat-only model) must not override the provider's per-model requirement: the
         # Responses request silently succeeds but returns no reasoning content (#46527).
-        if (configured_mode == "codex_responses" and model_name and profile is not None
-                and model_api_mode(profile, model_name) == "chat_completions"):
-            return "chat_completions"
+        # The guard is symmetric: a stale ``chat_completions`` must not override a Responses-only model.
+        if configured_mode in ("chat_completions", "codex_responses") and model_name and profile is not None:
+            per_model_wire = model_api_mode(profile, model_name, api_key=api_key) or model_api_mode(profile, model_name)
+            if per_model_wire in ("chat_completions", "codex_responses") and per_model_wire != configured_mode:
+                return per_model_wire
         return configured_mode
     if profile is None:
         return "chat_completions"
